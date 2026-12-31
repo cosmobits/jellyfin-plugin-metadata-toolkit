@@ -2,11 +2,19 @@
   {
     "guid": "3b074bc1-9524-4983-89c9-2a9635dac354",
     "name": "Metadata Toolkit",
-    "overview": "Reset titles from filenames and remove artwork in Jellyfin Web.",
-    "description": "Use Fast Reset while editing metadata or across selected movies. Preview new titles, optionally remove images, or remove all artwork in Edit Images. For administrators using Jellyfin 12.4 and its bundled Web client.",
+    "overview": "Fill metadata from filenames, reset titles in bulk and remove artwork in Jellyfin Web.",
+    "description": "Preview studios, dates and titles with Smart Fill. Use Fast Reset for one or more movies. Preview new titles, optionally remove images, or remove all artwork in Edit Images. For administrators using Jellyfin 12.4 and its bundled Web client.",
     "owner": "cosmobits",
     "category": "General",
     "versions": [
+      {
+        "version": "1.1.0.0",
+        "changelog": "Smart Fill previews the studio, release date, year, title and sort title from a filename. Choose between ambiguous dates before applying edits.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/cosmobits/jellyfin-plugin-metadata-toolkit/releases/download/v1.1.0.0/jellyfin-plugin-metadata-toolkit_1.1.0.0.zip",
+        "checksum": "1768eaf40ca0e5f8a6bac92a590b7735",
+        "timestamp": "2026-12-31T19:44:11Z"
+      },
       {
         "version": "1.0.0.0",
         "changelog": "Fast Reset for the metadata editor and selected movies, plus Remove All in Edit Images.",
