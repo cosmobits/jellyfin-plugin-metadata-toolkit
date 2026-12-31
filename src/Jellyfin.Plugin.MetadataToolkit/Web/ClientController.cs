@@ -9,8 +9,8 @@ namespace Jellyfin.Plugin.MetadataToolkit.Web;
 [AllowAnonymous]
 public sealed class ClientController : ControllerBase
 {
-    private static readonly Lazy<string> Script = new(() => string.Join("\n;\n",
-        Read("core.js"), Read("editors.js"), Read("bulk.js")));
+    private static readonly Lazy<string> Script = new(() => "(() => {\n'use strict';\n" + string.Join("\n;\n",
+        Read("core.js"), Read("filename.js"), Read("smart-fill.js"), Read("editors.js"), Read("bulk.js")) + "\n})();");
     private static readonly Lazy<string> Styles = new(() => Read("editors.css") + "\n" + Read("bulk.css"));
 
     [HttpGet("Client.js")]

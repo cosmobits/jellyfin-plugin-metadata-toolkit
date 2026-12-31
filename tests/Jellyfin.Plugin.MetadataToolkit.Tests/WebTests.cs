@@ -67,7 +67,7 @@ public class WebTests
     }
 
     [Fact]
-    public void BothFeaturesAreBundled()
+    public void EditorFeaturesAreBundled()
     {
         var controller = new ClientController { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
         var script = controller.Javascript().Content;
@@ -75,6 +75,8 @@ public class WebTests
         Assert.Contains("mtk-fast-reset", script);
         Assert.Contains("mtk-remove-all", script);
         Assert.Contains("mtk-bulk", script);
+        Assert.Contains("mtk-smart-fill", script);
+        Assert.Contains("function filenameDates(", script);
         var css = controller.Css().Content;
         Assert.Contains(".mtk-bulk", css);
         Assert.Contains(".mtk-editor-footer", css);

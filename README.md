@@ -4,16 +4,28 @@ A Jellyfin 12.4 plugin by **cosmobits** for editing movie metadata and artwork i
 
 ## Install
 
-1. Open **Dashboard → Plugins → Repositories** and add a repository named **cosmobits Metadata Toolkit** with this URL.
+1. Open **Dashboard → Plugins → Manage Repositories** and add a repository named **cosmobits Metadata Toolkit** with this URL.
 
    ```text
    https://raw.githubusercontent.com/cosmobits/jellyfin-plugin-metadata-toolkit/main/manifest.json
    ```
 
-2. Open **Catalog**, install **Metadata Toolkit**, and restart Jellyfin.
+2. Return to **Plugins**, select **Available** with **All** categories, install **Metadata Toolkit**, and restart Jellyfin.
 3. Reload Jellyfin Web and sign in as an administrator. If an old tab still shows the previous controls, hard-refresh it.
 
-For manual installation, stop Jellyfin and extract the [release ZIP](https://github.com/cosmobits/jellyfin-plugin-metadata-toolkit/releases/latest) into its own folder under the server's data directory, for example `plugins/Metadata Toolkit_1.0.0.0/`. Start Jellyfin and reload the browser.
+For manual installation, stop Jellyfin and extract the [release ZIP](https://github.com/cosmobits/jellyfin-plugin-metadata-toolkit/releases/latest) into its own folder under the server's data directory, for example `plugins/Metadata Toolkit_1.1.0.0/`. Start Jellyfin and reload the browser.
+
+## Smart Fill
+
+Open **Edit metadata → Smart Fill** beside the file path. Review the suggested studio, release date and titles. Choose **Apply to editor** to populate the fields. Only **Save** writes the changes to Jellyfin. Smart Fill leaves other metadata, locks and artwork in place.
+
+For example, `RiverStudio - The Journey. Sam & Kim (2012-09-13).mp4` suggests **RiverStudio**, **2012-09-13** and **2012**. Both title fields become **The Journey. Sam & Kim**.
+
+- **Studio** — The preview checks your server’s studio names for matches at the beginning or end, in brackets, or between spaced dashes. If none match, it suggests the first segment before a spaced dash. Review the suggestion, type a correction, or clear it to skip. New studios are added alongside existing ones. A name is never sent to an external lookup service.
+- **Release date and year** — Smart Fill scans the whole filename for valid calendar dates with a four-digit year from 1800 through 2199. Supported examples include `20120913`, `13092012`, `2012-9-13`, `13.09.2012` and `13_09_2012`. For multiple dates or an ambiguous day and month such as `03-04-2012`, choose a date from the menu or keep the current values. A year alone does not supply a date.
+- **Title and Sort title** — Review or edit the remaining text after removing the selected date and studio. Uncheck **Set Title and Sort title** to keep both original fields.
+
+Smart Fill applies to one item at a time. Fast Reset and bulk reset continue to use the whole filename without its extension.
 
 ## Reset one title
 
@@ -60,7 +72,9 @@ The ZIP, SHA-256 file and local catalog are built under `artifacts/`. The option
 
 ```sh
 npx playwright install chromium
-python3 tests/smoke.py --server /path/to/jellyfin --package artifacts/jellyfin-plugin-metadata-toolkit_1.0.0.0.zip
+python3 tests/smoke.py --server /path/to/jellyfin --package artifacts/jellyfin-plugin-metadata-toolkit_1.1.0.0.zip
 ```
+
+To test Firefox, run `npx playwright install firefox` and set `MTK_BROWSER=firefox` when running the same smoke test.
 
 For a release, update the four-part version and release notes in `Directory.Build.props`, then push the corresponding `vX.Y.Z.W` tag on a tested commit. The release workflow publishes the ZIP and checksum first and then merges its catalog entry into `manifest.json` on main.

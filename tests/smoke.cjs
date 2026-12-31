@@ -1,13 +1,13 @@
 // Browser half of smoke.py. Only run against its generated, disposable library.
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
-const { chromium } = require('playwright');
+const { chromium, firefox } = require('playwright');
 const config = JSON.parse(fs.readFileSync(0, 'utf8'));
 const { movies, url } = config;
 assert.equal(new URL(url).hostname, '127.0.0.1');
 
 async function run() {
-    const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
+    const browser = process.env.MTK_BROWSER === 'firefox' ? await firefox.launch() : await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
     const page = await browser.newPage({ locale: 'en-US', viewport: {width: 1280, height: 900} });
     const get = selector => page.locator(selector).first();
     const click = selector => get(selector).click();
@@ -47,6 +47,50 @@ async function run() {
         assert.equal((await item(i)).ForcedSortName, movies[i].stem);
         assert.equal((await images(i)).length, 3);
     }
+    async function smartFill() {
+        await editor(5, 'Edit metadata');
+        await click('.mtk-smart-fill:enabled');
+        await get('.mtk-smart-apply:enabled').waitFor();
+        assert.equal(await get('.mtk-studio').inputValue(), 'RiverStudio');
+        assert.equal(await get('.mtk-title').inputValue(), 'The Journey. Sam & Kim');
+        assert.equal(await get('.mtk-date option:checked').innerText(), '2012-09-13');
+        assert.doesNotMatch(await get('.mtk-studio-hint').innerText(), /unavailable/);
+        await shot('smart');
+        await click('.mtk-smart-cancel');
+        assert.equal(await get('#txtName').inputValue(), 'Original 5');
+        await click('.mtk-smart-fill');
+        await click('.mtk-smart-apply:enabled');
+        assert.equal((await item(5)).Name, 'Original 5');
+        assert.equal(await get('#txtPremiereDate').inputValue(), '2012-09-13');
+        assert.equal(await get('#txtProductionYear').inputValue(), '2012');
+        await click('.editMetadataForm .btnSave');
+        await get('.editMetadataForm').waitFor({state:'hidden'});
+        const saved = await item(5);
+        assert.equal(saved.Name, 'The Journey. Sam & Kim');
+        assert.equal(saved.ForcedSortName, saved.Name);
+        assert.equal(saved.PremiereDate.slice(0, 10), '2012-09-13');
+        assert.equal(saved.ProductionYear, 2012);
+        assert.equal(saved.Overview, 'Plot');
+        assert.deepEqual(saved.Tags, ['Archived']);
+        assert.deepEqual(saved.Studios.map(s => s.Name).sort(), ['Example Studio', 'RiverStudio']);
+        await editor(6, 'Edit metadata');
+        await click('.mtk-smart-fill:enabled');
+        await get('.mtk-smart-apply:enabled').waitFor();
+        assert.equal(await get('.mtk-studio').inputValue(), 'Example Studio');
+        assert.equal(await get('.mtk-date').inputValue(), '');
+        await page.setViewportSize({width: 390, height: 820});
+        await shot('smart-mobile');
+        assert.ok(await get('.mtk-smart').evaluate(panel => panel.scrollWidth <= panel.clientWidth));
+        await page.setViewportSize({width: 1280, height: 900});
+        await get('.mtk-date').selectOption({label:'2012-04-03'});
+        assert.equal(await get('.mtk-title').inputValue(), 'A Film');
+        await get('.mtk-use-title').uncheck();
+        await click('.mtk-smart-apply');
+        assert.equal(await get('#txtName').inputValue(), 'Original 6');
+        assert.equal(await get('#txtPremiereDate').inputValue(), '2012-04-03');
+        assert.equal(await page.locator('#listStudios .textValue').count(), 1);
+        console.log('Verified Smart Fill preview, cancel, save, existing studios and ambiguous dates');
+    }
     async function batch(indexes, remove) {
         await goto('movies?topParentId=' + config.library + '&collectionType=movies');
         const card = i => '.card[data-id="' + movies[i].id + '"]:visible';
@@ -84,12 +128,16 @@ async function run() {
         const manual = get('#loginPage .btnManual:visible');
         const username = get('#txtManualName:visible');
         await manual.or(username).first().waitFor();
-        if (!await username.isVisible()) await manual.click();
+        if (!await username.isVisible()) {
+            // The login page can auto-switch to manual sign-in while the button is animating.
+            try { await manual.click({timeout: 2000}); } catch { await username.waitFor(); }
+        }
         await username.fill('tester');
         await get('#txtManualPassword:visible').fill(config.password);
         await click('#loginPage .manualLoginForm button[type=submit]');
         await page.waitForFunction(() => location.hash.toLowerCase().includes('/home'));
         console.log('Signed in to bundled Jellyfin Web');
+        await smartFill();
         await metadata(0, false);
         await metadata(3, true);
         console.log('Saved single and native resets');

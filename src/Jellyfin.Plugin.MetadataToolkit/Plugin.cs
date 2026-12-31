@@ -18,7 +18,7 @@ public sealed class Plugin(IApplicationPaths paths, IXmlSerializer serializer)
 
     public override Guid Id { get; } = Guid.Parse(PluginId);
     public override string Name => "Metadata Toolkit";
-    public override string Description => "Reset movie metadata using filenames and remove artwork from Jellyfin Web.";
+    public override string Description => "Fill movie metadata from filenames, reset titles and remove artwork in Jellyfin Web.";
 }
 
 public sealed class ServiceRegistrator : IPluginServiceRegistrator

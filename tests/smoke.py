@@ -15,7 +15,8 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 import zipfile
 
-TITLES = ["Summer_ A001", "Example.movie.v2", "Night Shift (2024)", "Native reset", "Unselected"]
+TITLES = ["Summer_ A001", "Example.movie.v2", "Night Shift (2024)", "Native reset", "Unselected",
+          "RiverStudio - The Journey. Sam & Kim (2012-09-13)", "A Film - Example Studio - 03042012"]
 
 
 def wait_for(action, description):
@@ -109,7 +110,8 @@ def run(root, args):
         f"<PublicHttpPort>{port}</PublicHttpPort><EnableRemoteAccess>false</EnableRemoteAccess>"
         "<BaseUrl>/media</BaseUrl><LocalNetworkAddresses><string>127.0.0.1</string></LocalNetworkAddresses>"
         "<AutoDiscovery>false</AutoDiscovery><EnableUPnP>false</EnableUPnP></NetworkConfiguration>")
-    plugin = root / "data" / "plugins" / "Metadata Toolkit_1.0.0.0"
+    version = args.package.stem.rsplit("_", 1)[-1]
+    plugin = root / "data" / "plugins" / ("Metadata Toolkit_" + version)
     with zipfile.ZipFile(args.package) as bundle:
         bundle.extract("Jellyfin.Plugin.MetadataToolkit.dll", plugin)
     server = args.server.resolve()

@@ -43,8 +43,10 @@
             title.scrollIntoView?.({ block: 'nearest' });
         });
 
+        const syncSmartFill = form.querySelector('#listStudios') && bindSmartFill(form, api, filename);
         // The readonly path is filled asynchronously alongside the native lists.
         return () => {
+            syncSmartFill?.();
             const disabled = !filename();
             if (fast.disabled !== disabled) fast.disabled = disabled;
         };
