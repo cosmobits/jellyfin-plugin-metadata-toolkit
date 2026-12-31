@@ -1,0 +1,7 @@
+{
+  "name": "jellyfin-plugin-metadata-toolkit",
+  "private": true,
+  "scripts": { "test": "node --test tests/*.test.cjs" },
+  "engines": { "node": ">=24" },
+  "devDependencies": { "jsdom": "29.1.1", "playwright": "1.66.1" }
+}

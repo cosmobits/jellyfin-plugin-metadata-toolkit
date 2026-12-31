@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Version>1.0.0.0</Version>
+    <TargetAbi>12.4.0.0</TargetAbi>
+    <JellyfinVersion>12.4.0</JellyfinVersion>
+    <PackageReleaseNotes>Fast Reset for the metadata editor and selected movies, plus Remove All in Edit Images.</PackageReleaseNotes>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildThisFileDirectory)=/_/</PathMap>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+</Project>

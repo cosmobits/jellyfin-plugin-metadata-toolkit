@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Fast Reset and bulk artwork removal for Jellyfin Web.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Jellyfin.Controller" Version="$(JellyfinVersion)" ExcludeAssets="runtime" />
+    <PackageReference Include="Jellyfin.Model" Version="$(JellyfinVersion)" ExcludeAssets="runtime" />
+    <EmbeddedResource Include="Web/*.js;Web/*.css" />
+    <InternalsVisibleTo Include="Jellyfin.Plugin.MetadataToolkit.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,52 @@
+.formDialogFooter.mtk-editor-footer {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 13em));
+    align-items: stretch;
+}
+
+.formDialogFooter.mtk-editor-footer .formDialogFooterItem {
+    width: auto;
+    max-width: none;
+    padding-inline: .5em;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 36em) {
+    .formDialogFooter.mtk-editor-footer {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.imageEditor-buttons.mtk-image-toolbar {
+    flex-wrap: wrap;
+}
+
+button.mtk-remove-all {
+    margin-inline-start: auto;
+    padding: .65em 1em;
+}
+
+.mtk-image-status:not(:empty) {
+    margin-block: 1em;
+    overflow-wrap: anywhere;
+}
+
+.mtk-image-actions:not([hidden]) {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    margin-bottom: 1em;
+}
+
+button.mtk-remove-all:disabled,
+button.mtk-fast-reset:disabled {
+    cursor: default;
+    opacity: .45;
+}
+
+.mtk-editor-footer button:focus-visible,
+button.mtk-remove-all:focus-visible,
+.mtk-image-actions button:focus-visible {
+    outline: 2px solid currentColor !important;
+    outline-offset: 2px;
+}

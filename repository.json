@@ -1,0 +1,9 @@
+{
+  "guid": "3b074bc1-9524-4983-89c9-2a9635dac354",
+  "name": "Metadata Toolkit",
+  "overview": "Reset titles from filenames and remove artwork in Jellyfin Web.",
+  "description": "Use Fast Reset while editing metadata or across selected movies. Preview new titles, optionally remove images, or remove all artwork in Edit Images. For administrators using Jellyfin 12.4 and its bundled Web client.",
+  "owner": "cosmobits",
+  "category": "General",
+  "repository": "cosmobits/jellyfin-plugin-metadata-toolkit"
+}
