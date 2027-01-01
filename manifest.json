@@ -6,6 +6,7 @@
     "description": "Preview studios, dates and titles with Smart Fill. Use Fast Reset for one or more movies. Preview new titles, optionally remove images, or remove all artwork in Edit Images. For administrators using Jellyfin 12.4 and its bundled Web client.",
     "owner": "cosmobits",
     "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/cosmobits/jellyfin-plugin-metadata-toolkit/main/assets/metadata-toolkit.png",
     "versions": [
       {
         "version": "1.1.0.0",
