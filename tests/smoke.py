@@ -16,7 +16,7 @@ from urllib.request import Request, urlopen
 import zipfile
 
 TITLES = ["Summer_ A001", "Example.movie.v2", "Night Shift (2024)", "Native reset", "Unselected",
-          "RiverStudio - The Journey. Sam & Kim (2012-09-13)", "A Film - Example Studio - 03042012"]
+          "[RiverStudio] The Journey. Sam & Kim (2012-09-13) 720p", "A Film - Example Studio - 03042012"]
 
 
 def wait_for(action, description):

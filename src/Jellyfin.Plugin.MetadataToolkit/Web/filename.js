@@ -55,18 +55,34 @@ function studioKey(value) {
     return value.normalize('NFKC').toLowerCase().replace(/[\s._-]+/g, '');
 }
 
-function studioCandidates(text, names) {
+// Only strip a complete trailing resolution token. Bare numbers can be scene IDs.
+function stripResolution(text) {
+    const cleaned = text.replace(/(?:[\s._–—-]+|(?=[[(]))[[(]?(?:(?:240|360|480|576|720|1080|1440|2160|4320)[pi]|[48]k)[\])]?\s*$/iu, '');
+    return cleaned || text;
+}
+
+function studioCandidates(text, names, path) {
     const library = new Map();
     for (const name of names) library.set(studioKey(name), name);
+    const bracket = /^\[([^\]]+)\]/.exec(text);
     const candidates = [];
     const delimiter = /\s+[-–—|]\s+/u;
     const segments = text.split(delimiter);
-    function consider(raw, start, prefix) {
+    function consider(raw, start, prefix, spelling = raw) {
         const key = studioKey(raw);
         if (!key || !/\p{L}/u.test(raw) || candidates.some(item => item.start === start && item.raw === raw)) return;
         const known = library.get(key);
         if (!withoutToken(text, start, raw.length)) return;
-        candidates.push({ name: known || raw, raw, start, prefix, known: !!known });
+        candidates.push({ name: known && known !== raw ? known : spelling, raw, start, prefix, known: !!known });
+    }
+    if (bracket && !/^(?:hd|uhd|sd|4k|8k|\d+[pi]|hevc|x26[45]|web-dl)$/i.test(bracket[1].trim())) {
+        // Recover mixed case from a matching parent prefix, never its years or quality labels.
+        const raw = bracket[1].trim();
+        const parent = path.split(/[\\/]/).at(-2) || '';
+        const prefix = parent.slice(0, raw.length);
+        const matches = raw === raw.toLowerCase() && prefix.toLowerCase() === raw
+            && !/[\p{L}\p{N}]/u.test(parent[raw.length] || '');
+        consider(raw, text.indexOf(raw), true, matches ? prefix : raw);
     }
     // A delimited library studio can appear at either end or between title segments.
     let offset = 0;
@@ -74,7 +90,7 @@ function studioCandidates(text, names) {
         const start = text.indexOf(part, offset);
         offset = start + part.length;
         const raw = part.replace(/^\[(.+)\]$|^\((.+)\)$/u, '$1$2').trim();
-        consider(raw, start + part.indexOf(raw), index === 0 && segments.length > 1 && raw.length <= 80);
+        consider(raw, start + part.indexOf(raw), !bracket && index === 0 && segments.length > 1 && raw.length <= 80);
     }
     for (const match of text.matchAll(/\[([^\]]+)\]|\(([^)]+)\)/g)) {
         consider(match[1] || match[2], match.index + 1, false);
@@ -94,9 +110,9 @@ function studioCandidates(text, names) {
     return candidates;
 }
 
-function suggestFilename(stem, names, date) {
-    const text = date ? withoutToken(stem, date.start, date.raw.length) : stem;
-    const candidates = studioCandidates(text, names);
+function suggestFilename(stem, names, date, path = '') {
+    const text = stripResolution(date ? withoutToken(stem, date.start, date.raw.length) : stem);
+    const candidates = studioCandidates(text, names, path);
     const known = candidates.filter(c => c.known);
     const studio = known.length > 1 ? null : known[0] || candidates.find(c => c.prefix);
     return {
@@ -104,8 +120,10 @@ function suggestFilename(stem, names, date) {
         candidates,
         titleFor(value) {
             const match = candidates.find(c => studioKey(c.name) === studioKey(value));
-            const title = match ? withoutToken(text, match.start, match.raw.length) : text;
-            return title || stem;
+            const source = match || (value && studio);
+            const title = stripResolution(source ? withoutToken(text, source.start, source.raw.length) : text);
+            if (!title) return stem;
+            return value ? value + ' - ' + title : title;
         }
     };
 }

@@ -52,7 +52,7 @@ async function run() {
         await click('.mtk-smart-fill:enabled');
         await get('.mtk-smart-apply:enabled').waitFor();
         assert.equal(await get('.mtk-studio').inputValue(), 'RiverStudio');
-        assert.equal(await get('.mtk-title').inputValue(), 'The Journey. Sam & Kim');
+        assert.equal(await get('.mtk-title').inputValue(), 'RiverStudio - The Journey. Sam & Kim');
         assert.equal(await get('.mtk-date option:checked').innerText(), '2012-09-13');
         assert.doesNotMatch(await get('.mtk-studio-hint').innerText(), /unavailable/);
         await shot('smart');
@@ -66,7 +66,7 @@ async function run() {
         await click('.editMetadataForm .btnSave');
         await get('.editMetadataForm').waitFor({state:'hidden'});
         const saved = await item(5);
-        assert.equal(saved.Name, 'The Journey. Sam & Kim');
+        assert.equal(saved.Name, 'RiverStudio - The Journey. Sam & Kim');
         assert.equal(saved.ForcedSortName, saved.Name);
         assert.equal(saved.PremiereDate.slice(0, 10), '2012-09-13');
         assert.equal(saved.ProductionYear, 2012);
@@ -83,7 +83,7 @@ async function run() {
         assert.ok(await get('.mtk-smart').evaluate(panel => panel.scrollWidth <= panel.clientWidth));
         await page.setViewportSize({width: 1280, height: 900});
         await get('.mtk-date').selectOption({label:'2012-04-03'});
-        assert.equal(await get('.mtk-title').inputValue(), 'A Film');
+        assert.equal(await get('.mtk-title').inputValue(), 'Example Studio - A Film');
         await get('.mtk-use-title').uncheck();
         await click('.mtk-smart-apply');
         assert.equal(await get('#txtName').inputValue(), 'Original 6');

@@ -42,7 +42,7 @@ test('loads paged studios, uses the server spelling and preserves other fields',
         Items: [{ Name: params.StartIndex ? 'River Studio' : 'Other' }], TotalRecordCount: 2
     }));
     assert.equal($('.mtk-studio').value, 'River Studio');
-    assert.equal($('.mtk-title').value, 'The Film');
+    assert.equal($('.mtk-title').value, 'River Studio - The Film');
     $('.mtk-smart-apply').click();
     assert.equal($('#txtPremiereDate').value, '2011-02-13');
     assert.equal($('#txtProductionYear').value, '2011');
@@ -56,7 +56,7 @@ test('lookup failures keep local inference available and render studio text safe
     $('.mtk-smart-apply').click();
     assert.equal($('#listStudios .listItem .textValue').textContent, '<img src=x>');
     assert.equal($('img'), null);
-    assert.equal($('#txtName').value, 'Film');
+    assert.equal($('#txtName').value, '<img src=x> - Film');
     assert.equal($('#txtProductionYear').value, '2012');
 });
 
@@ -84,4 +84,13 @@ test('session and path changes invalidate an open preview', async t => {
         assert.equal($('#txtProductionYear').value, '2011');
         assert.equal($('#listStudios .listItem'), null);
     }
+});
+
+test('applies the studio prefix and cleaned scene name to both title fields', async t => {
+    const { $ } = await open(t, '[riverstudio] 704 The Journey 720p',
+        async () => ({Items: [{Name: 'RiverStudio'}]}));
+    $('.mtk-smart-apply').click();
+    assert.equal($('#txtName').value, 'RiverStudio - 704 The Journey');
+    assert.equal($('#txtSortName').value, $('#txtName').value);
+    assert.equal($('#listStudios .listItem .textValue').textContent, 'RiverStudio');
 });

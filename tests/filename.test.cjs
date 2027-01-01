@@ -41,26 +41,26 @@ test('offers multiple interpretations and only removes a chosen date', () => {
 });
 
 test('separates the studio and preserves punctuation, names and title separators', () => {
-    const result = { studio: 'RiverStudio', title: 'The Journey. Sam & Kim' };
+    const result = { studio: 'RiverStudio', title: 'RiverStudio - The Journey. Sam & Kim' };
     for (const stem of ['RiverStudio - The Journey. Sam & Kim (2012-09-13)',
         '20120913 - RiverStudio – The Journey. Sam & Kim',
         'RiverStudio — 13-09-2012 — The Journey. Sam & Kim',
         'RiverStudio - The Journey. (13-09-2012) Sam & Kim']) {
         assert.deepEqual(preview(stem), result, stem);
     }
-    assert.equal(preview('Studio - Short - Part 2 (2020-01-19)').title, 'Short - Part 2');
-    assert.equal(preview('Studio - Story. (2020-01-19)').title, 'Story.');
+    assert.equal(preview('Studio - Short - Part 2 (2020-01-19)').title, 'Studio - Short - Part 2');
+    assert.equal(preview('Studio - Story. (2020-01-19)').title, 'Studio - Story.');
     assert.equal(preview('Film_20120913_HD').title, 'Film_HD');
 });
 
 test('prefers canonical studio names anywhere in the filename and allows corrections', () => {
     const names = ['River Studio'];
     for (const stem of ['Film - RiverStudio', 'Film [River Studio]', 'Film_River.Studio', 'River Studio Film']) {
-        assert.deepEqual(preview(stem, names), { studio: 'River Studio', title: 'Film' }, stem);
+        assert.deepEqual(preview(stem, names), { studio: 'River Studio', title: 'River Studio - Film' }, stem);
     }
-    assert.deepEqual(preview('Film - RiverStudio - Part 2', names), { studio: 'River Studio', title: 'Film - Part 2' });
+    assert.deepEqual(preview('Film - RiverStudio - Part 2', names), { studio: 'River Studio', title: 'River Studio - Film - Part 2' });
     const proposed = suggestFilename('Film - NewStudio', [], null);
-    assert.equal(proposed.titleFor('NewStudio'), 'Film');
+    assert.equal(proposed.titleFor('NewStudio'), 'NewStudio - Film');
     assert.equal(proposed.titleFor(''), 'Film - NewStudio');
     assert.equal(preview('Film - River - Part 2', ['Film', 'River']).studio, '');
 });
@@ -69,4 +69,24 @@ test('avoids guessing a studio from an undelimited name or a numeric prefix', ()
     for (const stem of ['The Title', '12 - The Title', 'A-Title', '2020-03-01', 'FVP057']) {
         assert.deepEqual(preview(stem), { studio: '', title: stem });
     }
+});
+
+test('bracketed studios use library or matching folder casing while preserving scene numbers', () => {
+    const stem = '[riverstudio] 704 The Journey 720p';
+    const path = '/data/RiverStudio 2011-2014 HD/' + stem + '.mp4';
+    const suggestion = suggestFilename(stem, [], null, path);
+    assert.equal(suggestion.studio.name, 'RiverStudio');
+    assert.equal(suggestion.titleFor(suggestion.studio.name), 'RiverStudio - 704 The Journey');
+    assert.equal(suggestion.titleFor('Edited'), 'Edited - 704 The Journey');
+    assert.equal(preview(stem, ['RiverStudio']).title, 'RiverStudio - 704 The Journey');
+    assert.equal(suggestFilename(stem, [], null, '/RiverStudioPlus/' + stem).studio.name, 'riverstudio');
+});
+
+test('only removes trailing resolution labels, leaving title numbers and dates intact', () => {
+    for (const suffix of [' 720p', '.1080P', ' [2160p]', ' (4K)', '_480p']) {
+        assert.equal(preview('Studio - 704 Film' + suffix).title, 'Studio - 704 Film');
+    }
+    assert.equal(preview('Film 720p Special 704').title, 'Film 720p Special 704');
+    assert.equal(preview('[HD] Movie 720').studio, '');
+    assert.equal(preview('Studio - Movie 720p (2012-09-13)').title, 'Studio - Movie');
 });

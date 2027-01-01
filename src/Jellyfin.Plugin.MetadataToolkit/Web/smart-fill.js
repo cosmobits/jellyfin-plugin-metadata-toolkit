@@ -138,7 +138,7 @@ function bindSmartFill(form, api, filename) {
             apply.disabled = useTitle.checked ? !title.value.trim() : !choice() && !studio.value.trim();
         }
         function suggest() {
-            suggestion = suggestFilename(stem, names, choice());
+            suggestion = suggestFilename(stem, names, choice(), form.querySelector('#txtPath').value);
             const match = suggestion.studio;
             if (!studioEdited) studio.value = match?.name || '';
             get('#mtk-studio-options').replaceChildren(...suggestion.candidates.map(c => new Option(c.name, c.name)));

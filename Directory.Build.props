@@ -1,10 +1,10 @@
 <Project>
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>1.1.0.0</Version>
+    <Version>1.2.0.0</Version>
     <TargetAbi>12.4.0.0</TargetAbi>
     <JellyfinVersion>12.4.0</JellyfinVersion>
-    <PackageReleaseNotes>Smart Fill previews the studio, release date, year, title and sort title from a filename. Choose between ambiguous dates before applying edits.</PackageReleaseNotes>
+    <PackageReleaseNotes>Smart Fill keeps the studio prefix in Title and Sort title, recognizes bracketed studios and removes trailing resolution labels such as 720p.</PackageReleaseNotes>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
