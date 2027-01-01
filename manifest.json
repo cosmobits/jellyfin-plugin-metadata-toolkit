@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/cosmobits/jellyfin-plugin-metadata-toolkit/main/assets/metadata-toolkit.png",
     "versions": [
       {
+        "version": "1.2.0.0",
+        "changelog": "Smart Fill keeps the studio prefix in Title and Sort title, recognizes bracketed studios and removes trailing resolution labels such as 720p.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/cosmobits/jellyfin-plugin-metadata-toolkit/releases/download/v1.2.0.0/jellyfin-plugin-metadata-toolkit_1.2.0.0.zip",
+        "checksum": "728736201c05ea5a96c5a8bce546e051",
+        "timestamp": "2027-01-01T15:46:44Z"
+      },
+      {
         "version": "1.1.0.0",
         "changelog": "Smart Fill previews the studio, release date, year, title and sort title from a filename. Choose between ambiguous dates before applying edits.",
         "targetAbi": "12.4.0.0",
